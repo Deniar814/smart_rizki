@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK SMART - Rizki Jailani</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans flex flex-col min-h-screen">
+
+    <div class="flex-grow w-full max-w-7xl mx-auto px-4 py-6">
+        
+        <div class="bg-teal-700 text-white p-6 rounded-2xl shadow-lg mb-6 flex flex-col sm:flex-row justify-between items-center border-b-4 border-amber-400">
+            <div>
+                <h1 class="text-3xl font-extrabold mb-1 tracking-tight">SPK Pemilihan Vendor Ekspedisi</h1>
+                <p class="text-teal-100 font-medium">Metode: SMART (Simple Multi Attribute Rating Technique)</p>
+            </div>
+            <div class="mt-4 sm:mt-0 text-center sm:text-right">
+                <button onclick="loadDataDummy()" class="px-5 py-2.5 bg-amber-400 text-teal-900 text-sm rounded-lg hover:bg-amber-300 font-bold shadow-md transition-all active:scale-95">
+                    ⚙️ Load Data Dummy
+                </button>
+                <div class="mt-3 text-xs text-teal-100 bg-teal-800/50 px-3 py-1.5 rounded-full inline-block border border-teal-600">
+                    ✨ Create by <strong>Rizki Jailani (231011401758)</strong> ✨
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6">
+            
+            <div class="w-full md:w-1/4 bg-white p-4 rounded-2xl shadow-sm border border-gray-200 h-fit">
+                <ul class="space-y-2">
+                    <li><button onclick="pindahTab('tab-kriteria')" id="nav-kriteria" class="w-full text-left px-5 py-3.5 rounded-xl font-bold bg-teal-50 text-teal-700 border-l-4 border-teal-500 transition-all">1. Kelola Kriteria</button></li>
+                    <li><button onclick="pindahTab('tab-alternatif')" id="nav-alternatif" class="w-full text-left px-5 py-3.5 rounded-xl font-semibold text-gray-500 hover:bg-gray-50 transition-all">2. Data Alternatif</button></li>
+                    <li><button onclick="pindahTab('tab-kalkulasi')" id="nav-kalkulasi" class="w-full text-left px-5 py-3.5 rounded-xl font-semibold text-gray-500 hover:bg-gray-50 transition-all">3. Detail Kalkulasi</button></li>
+                    <li><button onclick="pindahTab('tab-hasil')" id="nav-hasil" class="w-full text-left px-5 py-3.5 rounded-xl font-semibold text-gray-500 hover:bg-gray-50 transition-all hidden">4. Hasil Akhir</button></li>
+                </ul>
+            </div>
+
+            <div class="w-full md:w-3/4">
+                
+                <div id="tab-kriteria" class="tab-content active bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-800 border-b-2 border-gray-100 pb-3 mb-5">Data Kriteria & Bobot</h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-teal-50/50 p-5 rounded-xl border border-teal-100 shadow-inner">
+                        <input type="text" id="inputNamaKriteria" placeholder="Nama Kriteria" class="border border-gray-300 p-2.5 rounded-lg text-sm w-full sm:col-span-1 focus:ring-2 focus:ring-teal-500 outline-none">
+                        <select id="inputSifatKriteria" class="border border-gray-300 p-2.5 rounded-lg text-sm w-full focus:ring-2 focus:ring-teal-500 outline-none">
+                            <option value="Benefit">Benefit (Makin besar, makin baik)</option>
+                            <option value="Cost">Cost (Makin kecil, makin baik)</option>
+                        </select>
+                        <input type="number" id="inputBobotKriteria" placeholder="Bobot (Contoh: 0.2)" step="0.01" class="border border-gray-300 p-2.5 rounded-lg text-sm w-full focus:ring-2 focus:ring-teal-500 outline-none">
+                        <button onclick="tambahKriteria()" class="bg-teal-600 text-white px-4 py-2.5 rounded-lg text-sm hover:bg-teal-700 font-bold shadow-md transition-colors">+ Tambah</button>
+                    </div>
+
+                    <div class="overflow-hidden rounded-xl border border-gray-200">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-600">
+                                    <th class="p-3 border-b">Kode</th>
+                                    <th class="p-3 border-b">Nama Kriteria</th>
+                                    <th class="p-3 border-b">Sifat</th>
+                                    <th class="p-3 border-b">Bobot</th>
+                                    <th class="p-3 border-b text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelKriteria"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-alternatif" class="tab-content bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-800 border-b-2 border-gray-100 pb-3 mb-5">Input Data Alternatif (Kandidat Vendor)</h2>
+                    
+                    <div class="mb-6 bg-teal-50/50 p-5 rounded-xl border border-teal-100 flex gap-3 items-end flex-wrap shadow-inner">
+                        <div class="w-full sm:w-auto flex-grow">
+                            <label class="text-xs font-bold text-teal-800 uppercase tracking-wide">Nama Vendor</label>
+                            <input type="text" id="inputNamaAlternatif" placeholder="PT / Jasa Ekspedisi..." class="w-full border-gray-300 border p-2.5 rounded-lg text-sm mt-1 focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <div id="areaInputNilaiKriteria" class="w-full grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
+                            <p class="text-xs text-red-500 col-span-full">Silakan tambah kriteria di Step 1 terlebih dahulu.</p>
+                        </div>
+                        <div class="w-full mt-2">
+                            <button onclick="tambahAlternatif()" class="bg-teal-600 text-white px-5 py-2.5 rounded-lg text-sm hover:bg-teal-700 font-bold shadow-md transition-colors w-full sm:w-auto">+ Simpan Alternatif</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-hidden rounded-xl border border-gray-200">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead><tr class="bg-gray-100 text-gray-600" id="headerTabelAlternatif"></tr></thead>
+                            <tbody id="tabelAlternatif"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-kalkulasi" class="tab-content">
+                    <button onclick="prosesSMART()" class="w-full px-6 py-4 bg-teal-600 text-white rounded-2xl hover:bg-teal-700 font-extrabold shadow-xl mb-6 text-lg transition-all active:scale-95 flex items-center justify-center gap-2 border-b-4 border-teal-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        Jalankan Kalkulasi Metode SMART
+                    </button>
+
+                    <div id="areaTabelKalkulasi" class="space-y-8 hidden">
+                        </div>
+
+                    <div id="tombolLanjutHasil" class="mt-8 text-right hidden">
+                        <button onclick="pindahTab('tab-hasil')" class="px-8 py-3 bg-amber-500 text-teal-900 rounded-lg hover:bg-amber-400 font-extrabold shadow-lg transition animate-pulse">Lihat Peringkat Akhir 🏆</button>
+                    </div>
+                </div>
+
+                <div id="tab-hasil" class="tab-content bg-teal-900 text-white p-6 sm:p-8 rounded-2xl shadow-xl mt-8 border-b-8 border-amber-400">
+                    <h2 class="text-3xl font-extrabold text-amber-400 border-b border-teal-700 pb-4 mb-6 text-center tracking-wide">🏆 Hasil Akhir Metode SMART</h2>
+                    <div class="overflow-x-auto rounded-xl border border-teal-700 shadow-inner">
+                        <table class="w-full text-left text-sm border-collapse text-white">
+                            <thead>
+                                <tr class="bg-teal-800">
+                                    <th class="p-4 border-b border-teal-700 rounded-tl-lg text-center">Peringkat</th>
+                                    <th class="p-4 border-b border-teal-700">Alternatif Vendor</th>
+                                    <th class="p-4 border-b border-teal-700 bg-teal-600 font-bold rounded-tr-lg text-center">Total Skor Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelHasilAkhir"></tbody>
+                        </table>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button onclick="pindahTab('tab-kalkulasi')" class="px-6 py-2 border border-teal-600 text-teal-200 rounded-lg hover:bg-teal-800 font-semibold transition">Kembali ke Kalkulasi</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto w-full mt-auto pt-8 pb-4 px-4">
+        <footer class="text-center py-4 text-gray-500 text-sm border-t border-gray-200">
+            &copy; 2026 Create by <strong>Rizki Jailani (231011401758)</strong> | Teknik Informatika
+        </footer>
+    </div>
+
+    <script>
+        let kriteriaList = [];
+        let alternatifList = [];
+        let kriteriaCounter = 1;
+        let hasilRankingGlobal = []; 
+
+        // --- SISTEM NAVIGASI ---
+        function pindahTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('[id^="nav-"]').forEach(el => el.className = "w-full text-left px-5 py-3.5 rounded-xl font-semibold text-gray-500 hover:bg-gray-50 transition-all");
+            document.getElementById(tabId).classList.add('active');
+            let navBtn = document.getElementById(tabId.replace('tab', 'nav'));
+            if(navBtn) {
+                navBtn.className = "w-full text-left px-5 py-3.5 rounded-xl font-bold bg-teal-50 text-teal-700 border-l-4 border-teal-500 transition-all";
+                navBtn.classList.remove('hidden');
+            }
+        }
+
+        // --- CRUD KRITERIA ---
+        function renderKriteria() {
+            const tb = document.getElementById('tabelKriteria');
+            tb.innerHTML = '';
+            kriteriaList.forEach((k, i) => {
+                let badge = k.type === 'Benefit' ? 'bg-teal-100 text-teal-700' : 'bg-amber-100 text-amber-700';
+                tb.innerHTML += `<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="p-3 font-semibold text-gray-600">${k.id}</td><td class="p-3 font-medium">${k.nama}</td><td class="p-3"><span class="px-2 py-1 text-xs font-bold rounded-md ${badge}">${k.type}</span></td><td class="p-3 font-mono">${k.bobot}</td><td class="p-3 text-center"><button onclick="hapusKriteria(${i})" class="text-red-500 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-md font-bold transition-colors">Hapus</button></td></tr>`;
+            });
+
+            const areaInput = document.getElementById('areaInputNilaiKriteria');
+            if (kriteriaList.length === 0) { areaInput.innerHTML = '<p class="text-xs text-red-500 col-span-full">Silakan tambah kriteria di Step 1 terlebih dahulu.</p>'; } 
+            else {
+                areaInput.innerHTML = '';
+                kriteriaList.forEach(k => {
+                    areaInput.innerHTML += `<div><label class="text-xs font-bold text-teal-800 uppercase tracking-wide">${k.nama} (${k.id})</label><input type="number" id="nilai_${k.id}" step="any" placeholder="Nilai angka..." class="border border-gray-300 p-2.5 rounded-lg text-sm w-full mt-1 focus:ring-2 focus:ring-teal-500 outline-none input-nilai-dinamis"></div>`;
+                });
+            }
+            renderTabelAlternatif();
+        }
+
+        function tambahKriteria() {
+            const nama = document.getElementById('inputNamaKriteria').value;
+            const type = document.getElementById('inputSifatKriteria').value;
+            const bobot = parseFloat(document.getElementById('inputBobotKriteria').value);
+            if(!nama || isNaN(bobot)) return alert("Isi form kriteria dengan benar!");
+            kriteriaList.push({ id: `C${kriteriaCounter++}`, nama, type, bobot });
+            document.getElementById('inputNamaKriteria').value = ''; document.getElementById('inputBobotKriteria').value = '';
+            renderKriteria();
+        }
+
+        function hapusKriteria(index) {
+            let idDihapus = kriteriaList[index].id;
+            kriteriaList.splice(index, 1);
+            alternatifList.forEach(alt => delete alt.nilai[idDihapus]);
+            renderKriteria();
+        }
+
+        // --- CRUD ALTERNATIF ---
+        function renderTabelAlternatif() {
+            const header = document.getElementById('headerTabelAlternatif');
+            let hHTML = `<th class="p-3 border-b">Nama Alternatif</th>`;
+            kriteriaList.forEach(k => hHTML += `<th class="p-3 border-b">${k.id}</th>`);
+            hHTML += `<th class="p-3 border-b text-center">Aksi</th>`;
+            header.innerHTML = hHTML;
+
+            const tb = document.getElementById('tabelAlternatif');
+            tb.innerHTML = '';
+            alternatifList.forEach((alt, i) => {
+                let baris = `<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="p-3 font-semibold text-teal-800">${alt.nama}</td>`;
+                kriteriaList.forEach(k => baris += `<td class="p-3">${alt.nilai[k.id] || 0}</td>`);
+                baris += `<td class="p-3 text-center"><button onclick="hapusAlternatif(${i})" class="text-red-500 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-md font-bold transition-colors">Hapus</button></td></tr>`;
+                tb.innerHTML += baris;
+            });
+        }
+
+        function tambahAlternatif() {
+            const nama = document.getElementById('inputNamaAlternatif').value;
+            if(!nama || kriteriaList.length === 0) return alert("Isi nama dan pastikan kriteria sudah ada!");
+            let nilaiMap = {}; let adaKosong = false;
+            kriteriaList.forEach(k => {
+                let val = document.getElementById(`nilai_${k.id}`).value;
+                if(val === "") adaKosong = true;
+                nilaiMap[k.id] = parseFloat(val);
+            });
+            if(adaKosong) return alert("Isi semua nilai kriteria!");
+            alternatifList.push({ nama, nilai: nilaiMap });
+            document.getElementById('inputNamaAlternatif').value = '';
+            document.querySelectorAll('.input-nilai-dinamis').forEach(input => input.value = '');
+            renderTabelAlternatif();
+        }
+
+        function hapusAlternatif(index) { alternatifList.splice(index, 1); renderTabelAlternatif(); }
+
+        // --- FUNGSI HELPER UI TABEL KALKULASI ---
+        function buatTabelMatriks(judul, subjudul, headers, barisData) {
+            return `
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                <div class="bg-gray-50 p-4 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="font-bold text-lg text-teal-800">${judul}</h3>
+                    <span class="text-xs bg-white px-2 py-1 rounded border text-gray-500 font-mono">${subjudul}</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead><tr class="bg-teal-600 text-white">${headers}</tr></thead>
+                        <tbody>${barisData}</tbody>
+                    </table>
+                </div>
+            </div>`;
+        }
+
+        // --- ALGORITMA SMART DETIL ---
+        function prosesSMART() {
+            if(kriteriaList.length === 0 || alternatifList.length === 0) return alert("Data masih kosong!");
+            
+            const areaKalkulasi = document.getElementById('areaTabelKalkulasi');
+            areaKalkulasi.innerHTML = '';
+            areaKalkulasi.classList.remove('hidden');
+            hasilRankingGlobal = [];
+
+            // 1. Matriks Keputusan Awal & Cari C_Max / C_Min
+            let min = {}, max = {};
+            kriteriaList.forEach(k => { min[k.id] = 999999; max[k.id] = -999999; });
+
+            alternatifList.forEach(alt => {
+                kriteriaList.forEach(k => {
+                    let val = alt.nilai[k.id];
+                    if(val > max[k.id]) max[k.id] = val;
+                    if(val < min[k.id]) min[k.id] = val;
+                });
+            });
+
+            let headerAwal = `<th class="p-3 border-r border-teal-500 whitespace-nowrap">Alternatif</th>`;
+            kriteriaList.forEach(k => {
+                headerAwal += `<th class="p-3 border-r border-teal-500 whitespace-nowrap">
+                    <div class="font-bold">${k.id}</div>
+                    <div class="text-xs font-normal text-teal-200 mt-1">${k.type}, Bobot: ${k.bobot}</div>
+                </th>`;
+            });
+
+            let htmlAwal = '';
+            alternatifList.forEach(alt => {
+                htmlAwal += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-semibold border-r text-gray-700">${alt.nama}</td>`;
+                kriteriaList.forEach(k => htmlAwal += `<td class="p-3 border-r text-gray-600">${alt.nilai[k.id]}</td>`);
+                htmlAwal += `</tr>`;
+            });
+
+            // Tambahkan baris informasi Max & Min
+            htmlAwal += `<tr class="bg-teal-50 font-bold border-t-2 border-teal-100"><td class="p-3 text-right border-r text-teal-800">Nilai Max (C_max) :</td>`;
+            kriteriaList.forEach(k => htmlAwal += `<td class="p-3 text-emerald-600 border-r">${max[k.id]}</td>`);
+            htmlAwal += `</tr><tr class="bg-amber-50 font-bold border-b-2 border-amber-100"><td class="p-3 text-right border-r text-amber-800">Nilai Min (C_min) :</td>`;
+            kriteriaList.forEach(k => htmlAwal += `<td class="p-3 text-rose-600 border-r">${min[k.id]}</td>`);
+            htmlAwal += `</tr>`;
+
+            areaKalkulasi.innerHTML += buatTabelMatriks('1. Matriks Keputusan Awal', 'Pencarian Max & Min', headerAwal, htmlAwal);
+
+            // 2. Matriks Utility (Normalisasi SMART)
+            let htmlUtility = '';
+            alternatifList.forEach(alt => {
+                htmlUtility += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-semibold border-r text-gray-700">${alt.nama}</td>`;
+                kriteriaList.forEach(k => {
+                    let rentang = max[k.id] - min[k.id];
+                    if (rentang === 0) rentang = 1; // Mencegah pembagian dengan 0
+                    
+                    let utility = 0;
+                    if(k.type === 'Benefit') {
+                        utility = (alt.nilai[k.id] - min[k.id]) / rentang;
+                    } else { // Cost
+                        utility = (max[k.id] - alt.nilai[k.id]) / rentang;
+                    }
+                    htmlUtility += `<td class="p-3 border-r text-gray-600">${utility.toFixed(4)}</td>`;
+                });
+                htmlUtility += `</tr>`;
+            });
+            areaKalkulasi.innerHTML += buatTabelMatriks('2. Matriks Nilai Utility', 'Benefit: (X-Min)/(Max-Min) | Cost: (Max-X)/(Max-Min)', headerAwal, htmlUtility);
+
+            // 3. Matriks Nilai Akhir (Utility x Bobot)
+            let headerAkhir = headerAwal + `<th class="p-3 bg-amber-500 text-teal-900 text-center font-bold">Total Skor</th>`;
+            let htmlBobot = '';
+            
+            alternatifList.forEach(alt => {
+                htmlBobot += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-semibold border-r text-gray-700">${alt.nama}</td>`;
+                let totalSkor = 0;
+                
+                kriteriaList.forEach(k => {
+                    let rentang = max[k.id] - min[k.id];
+                    if (rentang === 0) rentang = 1; 
+                    let utility = k.type === 'Benefit' ? ((alt.nilai[k.id] - min[k.id]) / rentang) : ((max[k.id] - alt.nilai[k.id]) / rentang);
+                    
+                    let nilaiTerbobot = utility * k.bobot;
+                    totalSkor += nilaiTerbobot;
+                    
+                    htmlBobot += `<td class="p-3 border-r text-gray-600">${nilaiTerbobot.toFixed(4)}</td>`;
+                });
+                
+                htmlBobot += `<td class="p-3 text-center font-bold bg-teal-50 text-teal-700">${totalSkor.toFixed(4)}</td></tr>`;
+                
+                hasilRankingGlobal.push({ nama: alt.nama, skor: totalSkor });
+            });
+            areaKalkulasi.innerHTML += buatTabelMatriks('3. Matriks Hasil Akhir', 'Utility x Bobot', headerAkhir, htmlBobot);
+
+            document.getElementById('tombolLanjutHasil').classList.remove('hidden');
+            renderHasilAkhir();
+        }
+
+        // --- RENDER HASIL AKHIR ---
+        function renderHasilAkhir() {
+            hasilRankingGlobal.sort((a, b) => b.skor - a.skor);
+            
+            const tbody = document.getElementById('tabelHasilAkhir');
+            tbody.innerHTML = ''; 
+            
+            hasilRankingGlobal.forEach((item, index) => {
+                let rowBg = index === 0 ? 'bg-teal-800' : 'hover:bg-teal-800/50 transition-colors border-b border-teal-700';
+                let rankVisual = index === 0 ? '👑 1' : (index === 1 ? '🥈 2' : (index === 2 ? '🥉 3' : index + 1));
+                
+                tbody.innerHTML += `
+                    <tr class="${rowBg}">
+                        <td class="p-4 text-center font-bold text-xl text-amber-400 border-r border-teal-700">${rankVisual}</td>
+                        <td class="p-4 font-bold text-lg">${item.nama}</td>
+                        <td class="p-4 text-center font-mono text-amber-400 font-bold text-xl bg-teal-900/50">${item.skor.toFixed(4)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- DUMMY DATA KHUSUS SMART ---
+        function loadDataDummy() {
+            kriteriaList = [
+                { id: 'C1', nama: 'Biaya Pengiriman', type: 'Cost', bobot: 0.35 },
+                { id: 'C2', nama: 'Ketepatan Waktu', type: 'Benefit', bobot: 0.30 },
+                { id: 'C3', nama: 'Jaminan Keamanan', type: 'Benefit', bobot: 0.20 },
+                { id: 'C4', nama: 'Jangkauan Wilayah', type: 'Benefit', bobot: 0.15 }
+            ];
+            kriteriaCounter = 5;
+            alternatifList = [
+                { nama: "Vendor JNE", nilai: {C1: 25000, C2: 90, C3: 85, C4: 95} },
+                { nama: "Vendor J&T", nilai: {C1: 22000, C2: 85, C3: 80, C4: 90} },
+                { nama: "Vendor SiCepat", nilai: {C1: 20000, C2: 88, C3: 75, C4: 85} },
+                { nama: "Vendor Wahana", nilai: {C1: 15000, C2: 70, C3: 65, C4: 70} },
+                { nama: "Vendor AnterAja", nilai: {C1: 21000, C2: 82, C3: 80, C4: 80} }
+            ];
+            renderKriteria();
+            alert("Data Dummy Vendor Ekspedisi (SMART) berhasil dimuat! Coba klik menu '3. Detail Kalkulasi'.");
+        }
+
+        renderKriteria();
+    </script>
+</body>
+</html>
